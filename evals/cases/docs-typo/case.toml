@@ -1,0 +1,4 @@
+title = "Fix typo in README"
+body = "Small wording fix."
+risk = ["low"]
+tests = "passed"

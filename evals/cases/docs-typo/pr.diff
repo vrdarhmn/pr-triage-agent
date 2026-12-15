@@ -1,0 +1,10 @@
+diff --git a/README.md b/README.md
+index 6d0c9cb..7de88f8 100644
+--- a/README.md
++++ b/README.md
+@@ -7,4 +7,4 @@ A small shopping cart service used to test the PR triage agent.
+     pip install -r requirements.txt
+     pytest -q
+ 
+-Prices are stored in cents to avoid rounding errors.
++Prices are stored in whole cents to avoid floating-point rounding errors.
