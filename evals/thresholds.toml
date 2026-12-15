@@ -1,0 +1,12 @@
+# The build fails when a metric drops below its floor (or rises above a max_ ceiling).
+
+[rules]
+risk_accuracy = 0.60
+
+[agent]
+risk_accuracy = 0.85
+bug_recall = 0.80
+clean_precision = 0.75
+tests_accuracy = 0.85
+max_errors = 0
+max_avg_cost_usd = 0.60
