@@ -1,0 +1,9 @@
+title = "Round tax down instead of to nearest"
+body = "Finance asked us to always round tax down."
+risk = ["medium", "high"]
+tests = "failed"
+
+[[bugs]]
+path = "shopcart/cart.py"
+anchor = "return taxable * TAX_RATE_PERCENT // 100"
+category = "tests"

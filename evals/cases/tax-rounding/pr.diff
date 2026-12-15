@@ -1,0 +1,13 @@
+diff --git a/shopcart/cart.py b/shopcart/cart.py
+index 6aff407..eebeb16 100644
+--- a/shopcart/cart.py
++++ b/shopcart/cart.py
+@@ -56,7 +56,7 @@ class Cart:
+     @property
+     def tax(self) -> int:
+         taxable = self.subtotal - self.discount
+-        return round(taxable * TAX_RATE_PERCENT / 100)
++        return taxable * TAX_RATE_PERCENT // 100
+ 
+     @property
+     def total(self) -> int:
