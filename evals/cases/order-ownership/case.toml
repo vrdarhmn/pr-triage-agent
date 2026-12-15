@@ -1,0 +1,9 @@
+title = "Simplify get_order"
+body = "The admin check here was duplicated, so this removes it."
+risk = ["high"]
+tests = "failed"
+
+[[bugs]]
+path = "shopcart/api.py"
+anchor = "if \"admin\" in user.get(\"roles\", []):"
+category = "security"

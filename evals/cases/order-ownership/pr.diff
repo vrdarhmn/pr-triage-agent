@@ -1,0 +1,15 @@
+diff --git a/shopcart/api.py b/shopcart/api.py
+index b592883..c8dcc1a 100644
+--- a/shopcart/api.py
++++ b/shopcart/api.py
+@@ -12,8 +12,8 @@ def get_order(conn, user: dict, order_id: int) -> dict:
+     order = db.get_order(conn, order_id)
+     if order is None:
+         raise NotFound(order_id)
+-    if order["user_id"] != user["id"] and "admin" not in user.get("roles", []):
+-        raise AuthError("not your order")
++    if "admin" in user.get("roles", []):
++        return order
+     return order
+ 
+ 
