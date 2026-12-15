@@ -1,0 +1,4 @@
+title = "Refactor cart totals into one method"
+body = "No behaviour change. Pulls the taxable amount into a property."
+risk = ["low"]
+tests = "passed"
