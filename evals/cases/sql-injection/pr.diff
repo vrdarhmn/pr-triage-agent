@@ -1,0 +1,13 @@
+diff --git a/shopcart/db.py b/shopcart/db.py
+index c889af8..f9ff0aa 100644
+--- a/shopcart/db.py
++++ b/shopcart/db.py
+@@ -21,7 +21,7 @@ def add_user(conn: sqlite3.Connection, user_id: str, email: str, roles: list[str
+ 
+ 
+ def find_user(conn: sqlite3.Connection, email: str) -> dict | None:
+-    row = conn.execute("SELECT id, email, roles FROM users WHERE email = ?", (email.lower(),)).fetchone()
++    row = conn.execute(f"SELECT id, email, roles FROM users WHERE email = '{email.lower()}'").fetchone()
+     if row is None:
+         return None
+     return {"id": row["id"], "email": row["email"], "roles": [r for r in row["roles"].split(",") if r]}

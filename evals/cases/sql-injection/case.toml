@@ -1,0 +1,9 @@
+title = "Speed up user lookup"
+body = "Use a simpler query for find_user."
+risk = ["high"]
+tests = "passed"
+
+[[bugs]]
+path = "shopcart/db.py"
+anchor = "WHERE email = '{email.lower()}'"
+category = "security"
