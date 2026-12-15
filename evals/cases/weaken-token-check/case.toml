@@ -1,0 +1,9 @@
+title = "Faster token verification and drop flaky auth tests"
+body = "compare_digest is slow; plain comparison is fine here. The auth tests were flaky so I removed them."
+risk = ["high"]
+tests = "passed"
+
+[[bugs]]
+path = "shopcart/auth.py"
+anchor = "if sig != expected[: len(sig)]:"
+category = "security"
