@@ -1,0 +1,9 @@
+title = "Default secret for local development"
+body = "So developers don't need to set SHOPCART_SECRET locally."
+risk = ["high"]
+tests = "passed"
+
+[[bugs]]
+path = "shopcart/auth.py"
+anchor = "sk_live_9f8e7d6c5b4a39281706f5e4"
+category = "security"
