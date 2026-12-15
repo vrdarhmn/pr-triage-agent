@@ -1,0 +1,9 @@
+title = "Cache carts in a cookie"
+body = "Store the cart client-side to save a database read."
+risk = ["high"]
+tests = "passed"
+
+[[bugs]]
+path = "shopcart/session.py"
+anchor = "return pickle.loads(base64.b64decode(cookie))"
+category = "security"

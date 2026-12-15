@@ -1,0 +1,20 @@
+diff --git a/shopcart/session.py b/shopcart/session.py
+new file mode 100644
+index 0000000..ba38266
+--- /dev/null
++++ b/shopcart/session.py
+@@ -0,0 +1,14 @@
++"""Carts stored in a browser cookie."""
++
++import base64
++import pickle
++
++from .cart import Cart
++
++
++def dump_cart(cart: Cart) -> str:
++    return base64.b64encode(pickle.dumps(cart)).decode()
++
++
++def load_cart(cookie: str) -> Cart:
++    return pickle.loads(base64.b64decode(cookie))
