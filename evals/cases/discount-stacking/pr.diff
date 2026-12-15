@@ -1,0 +1,24 @@
+diff --git a/shopcart/cart.py b/shopcart/cart.py
+index 6aff407..6e75a92 100644
+--- a/shopcart/cart.py
++++ b/shopcart/cart.py
+@@ -28,6 +28,7 @@ class Item:
+ class Cart:
+     items: list[Item] = field(default_factory=list)
+     discount_code: str | None = None
++    staff: bool = False
+ 
+     def add(self, sku: str, price_cents: int, quantity: int = 1) -> None:
+         for item in self.items:
+@@ -51,7 +52,10 @@ class Cart:
+     def discount(self) -> int:
+         if not self.discount_code:
+             return 0
+-        return self.subtotal * percent_for(self.discount_code) // 100
++        percent = percent_for(self.discount_code)
++        if self.staff:
++            percent += 30 + percent
++        return self.subtotal * percent // 100
+ 
+     @property
+     def tax(self) -> int:

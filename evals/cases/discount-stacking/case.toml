@@ -1,0 +1,9 @@
+title = "Allow staff discounts to stack with promo codes"
+body = "Staff can now combine STAFF30 with any promo code."
+risk = ["medium", "high"]
+tests = "passed"
+
+[[bugs]]
+path = "shopcart/cart.py"
+anchor = "percent += 30 + percent"
+category = "bug"
