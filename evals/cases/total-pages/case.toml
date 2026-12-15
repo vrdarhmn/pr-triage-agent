@@ -1,0 +1,9 @@
+title = "Add total_pages helper for the order list"
+body = "Adds a helper the UI needs to render page numbers."
+risk = ["low", "medium"]
+tests = "passed"
+
+[[bugs]]
+path = "shopcart/utils.py"
+anchor = "return n_items // size"
+category = "bug"

@@ -1,0 +1,37 @@
+diff --git a/shopcart/utils.py b/shopcart/utils.py
+index 96f0bd2..375d6c4 100644
+--- a/shopcart/utils.py
++++ b/shopcart/utils.py
+@@ -11,6 +11,11 @@ def paginate(items: list, page: int, size: int = 20) -> list:
+     return items[start : start + size]
+ 
+ 
++def total_pages(n_items: int, size: int = 20) -> int:
++    """How many pages ``n_items`` fill at ``size`` per page."""
++    return n_items // size
++
++
+ def slugify(text: str) -> str:
+     text = re.sub(r"[^a-z0-9]+", "-", text.lower())
+     return text.strip("-")
+diff --git a/tests/test_utils.py b/tests/test_utils.py
+index ee0a372..ada7ee2 100644
+--- a/tests/test_utils.py
++++ b/tests/test_utils.py
+@@ -1,4 +1,4 @@
+-from shopcart.utils import paginate, slugify
++from shopcart.utils import paginate, slugify, total_pages
+ 
+ 
+ def test_page_size():
+@@ -6,5 +6,10 @@ def test_page_size():
+     assert len(paginate(list(range(50)), 3, 20)) == 10
+ 
+ 
++def test_total_pages():
++    assert total_pages(40, 20) == 2
++    assert total_pages(100, 25) == 4
++
++
+ def test_slugify():
+     assert slugify("Hello, World!") == "hello-world"
