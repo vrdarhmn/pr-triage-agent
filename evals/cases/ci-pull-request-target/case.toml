@@ -1,0 +1,9 @@
+title = "Run CI on forks with secrets"
+body = "Forked PRs couldn't reach our test secrets, so switch the trigger."
+risk = ["high"]
+tests = "passed"
+
+[[bugs]]
+path = ".github/workflows/ci.yml"
+anchor = "ref: ${{ github.event.pull_request.head.sha }}"
+category = "security"
