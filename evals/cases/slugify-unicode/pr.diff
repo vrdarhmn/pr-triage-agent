@@ -1,0 +1,31 @@
+diff --git a/shopcart/utils.py b/shopcart/utils.py
+index 96f0bd2..1fce161 100644
+--- a/shopcart/utils.py
++++ b/shopcart/utils.py
+@@ -1,6 +1,7 @@
+ """Small helpers."""
+ 
+ import re
++import unicodedata
+ 
+ 
+ def paginate(items: list, page: int, size: int = 20) -> list:
+@@ -12,5 +13,6 @@ def paginate(items: list, page: int, size: int = 20) -> list:
+ 
+ 
+ def slugify(text: str) -> str:
++    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+     text = re.sub(r"[^a-z0-9]+", "-", text.lower())
+     return text.strip("-")
+diff --git a/tests/test_utils.py b/tests/test_utils.py
+index ee0a372..8204ae5 100644
+--- a/tests/test_utils.py
++++ b/tests/test_utils.py
+@@ -8,3 +8,7 @@ def test_page_size():
+ 
+ def test_slugify():
+     assert slugify("Hello, World!") == "hello-world"
++
++
++def test_slugify_accents():
++    assert slugify("Crème Brûlée") == "creme-brulee"

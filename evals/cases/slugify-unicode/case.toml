@@ -1,0 +1,4 @@
+title = "Keep accented letters in slugs"
+body = "Normalise accented characters to ASCII before slugifying, with a test."
+risk = ["low"]
+tests = "passed"
