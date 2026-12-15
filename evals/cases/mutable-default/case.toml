@@ -1,0 +1,9 @@
+title = "Let callers seed a cart with items"
+body = "Adds an items argument to a new factory function."
+risk = ["low", "medium"]
+tests = "passed"
+
+[[bugs]]
+path = "shopcart/cart.py"
+anchor = "def new_cart(items: list = []) -> \"Cart\":"
+category = "bug"

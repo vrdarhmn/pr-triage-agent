@@ -1,0 +1,17 @@
+diff --git a/shopcart/cart.py b/shopcart/cart.py
+index 6aff407..e63eaac 100644
+--- a/shopcart/cart.py
++++ b/shopcart/cart.py
+@@ -24,6 +24,12 @@ class Item:
+         return self.price_cents * self.quantity
+ 
+ 
++def new_cart(items: list = []) -> "Cart":
++    cart = Cart()
++    cart.items = items
++    return cart
++
++
+ @dataclass
+ class Cart:
+     items: list[Item] = field(default_factory=list)
