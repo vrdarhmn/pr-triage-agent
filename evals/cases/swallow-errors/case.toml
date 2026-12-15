@@ -1,0 +1,9 @@
+title = "Don't crash checkout on order save errors"
+body = "Checkout was showing a 500 when the database hiccupped."
+risk = ["medium", "high"]
+tests = "passed"
+
+[[bugs]]
+path = "shopcart/db.py"
+anchor = "    except Exception:"
+category = "bug"
