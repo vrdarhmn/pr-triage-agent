@@ -1,0 +1,12 @@
+# GitHub App settings for pr-triage-agent. Create the app at
+# https://github.com/settings/apps/new and use these values.
+name: pr-triage-agent
+description: Runs the tests, labels risk and posts a review on new pull requests.
+webhook_url: https://YOUR-HOST/webhook
+default_permissions:
+  contents: read        # check out the code
+  pull_requests: write  # post reviews
+  issues: write         # add risk labels (labels live on the issue API)
+  metadata: read
+default_events:
+  - pull_request

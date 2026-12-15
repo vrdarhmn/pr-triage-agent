@@ -1,0 +1,33 @@
+name: PR triage agent
+description: Review the current pull request with Claude, label its risk and post a review.
+inputs:
+  anthropic-api-key:
+    description: Anthropic API key
+    required: true
+  github-token:
+    description: Token that can post reviews and labels
+    default: ${{ github.token }}
+  max-budget-usd:
+    description: Hard cost limit for one review
+    default: "1.00"
+  model:
+    description: Model for the reviewer
+    default: claude-sonnet-5-5
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: |
+        sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap socat
+        pip install -q "${{ github.action_path }}"
+    - shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        PRT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        PRT_MAX_BUDGET_USD: ${{ inputs.max-budget-usd }}
+        PRT_MODEL: ${{ inputs.model }}
+        PR_REF: ${{ github.repository }}#${{ github.event.pull_request.number }}
+      run: prt review "$PR_REF" --post

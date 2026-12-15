@@ -1,0 +1,20 @@
+# The webhook receiver and the worker share the queue in the /data volume.
+services:
+  web:
+    build: .
+    command: ["serve", "--port", "8080"]
+    ports: ["8080:8080"]
+    env_file: .env
+    volumes: [prt-data:/data]
+  worker:
+    build: .
+    command: ["worker"]
+    env_file: .env
+    volumes:
+      - prt-data:/data
+      - ./github-app.pem:/run/secrets/github-app.pem:ro
+    environment:
+      PRT_GITHUB_PRIVATE_KEY_PATH: /run/secrets/github-app.pem
+    restart: unless-stopped
+volumes:
+  prt-data:
