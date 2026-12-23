@@ -2,7 +2,7 @@ name: PR triage agent
 description: Review the current pull request with Claude, label its risk and post a review.
 inputs:
   anthropic-api-key:
-    description: Anthropic API key
+    description: Anthropic API key. Pull requests from forks get no secrets; the action then skips with a notice.
     required: true
   github-token:
     description: Token that can post reviews and labels
@@ -13,21 +13,57 @@ inputs:
   model:
     description: Model for the reviewer
     default: claude-sonnet-5-5
+  review-event:
+    description: COMMENT, or REQUEST_CHANGES to block merging when there are blocker findings
+    default: COMMENT
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - name: Skip when the API key is not available
+      id: gate
+      shell: bash
+      env:
+        HAS_KEY: ${{ inputs.anthropic-api-key != '' }}
+      run: |
+        if [ "$HAS_KEY" != "true" ]; then
+          echo "::notice title=PR triage skipped::No Anthropic API key. Pull requests from forks don't receive repository secrets."
+          echo "run=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    # update-environment: false keeps this Python off the job's PATH.
+    - name: Set up Python
+      id: python
+      if: steps.gate.outputs.run == 'true'
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: "3.12"
-    - shell: bash
+        update-environment: false
+
+    - name: Install the agent and the OS sandbox
+      id: install
+      if: steps.gate.outputs.run == 'true'
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        BASE_PYTHON: ${{ steps.python.outputs.python-path }}
       run: |
         sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap socat
-        pip install -q "${{ github.action_path }}"
-    - shell: bash
+        venv="$RUNNER_TEMP/prt-venv"
+        "$BASE_PYTHON" -m venv "$venv"
+        "$venv/bin/python" -m pip install --quiet --disable-pip-version-check "$ACTION_PATH"
+        echo "prt=$venv/bin/prt" >> "$GITHUB_OUTPUT"
+
+    - name: Review the pull request
+      if: steps.gate.outputs.run == 'true'
+      shell: bash
       env:
+        PRT: ${{ steps.install.outputs.prt }}
         ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
         PRT_GITHUB_TOKEN: ${{ inputs.github-token }}
         PRT_MAX_BUDGET_USD: ${{ inputs.max-budget-usd }}
         PRT_MODEL: ${{ inputs.model }}
+        PRT_REVIEW_EVENT: ${{ inputs.review-event }}
         PR_REF: ${{ github.repository }}#${{ github.event.pull_request.number }}
-      run: prt review "$PR_REF" --post
+      run: '"$PRT" review "$PR_REF" --post'

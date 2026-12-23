@@ -3,16 +3,37 @@
 from __future__ import annotations
 
 import base64
+import os
 import shutil
+import stat
 import subprocess
+import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 
 class WorkspaceError(RuntimeError):
     pass
+
+
+def _remove_tree(path: Path) -> None:
+    """Delete a checkout. Git marks its object files read-only, which makes a plain rmtree fail on
+    Windows; clear the flag and retry, so pull request code never piles up in the temp folder."""
+
+    def retry_writable(func: Callable[..., Any], target: str, _exc: object) -> None:
+        try:
+            os.chmod(target, stat.S_IWRITE)
+            func(target)
+        except OSError:
+            pass
+
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry_writable)
+    else:  # pragma: no cover - Python 3.11
+        shutil.rmtree(path, onerror=retry_writable)
 
 
 def _git(args: list[str], cwd: Path, token: str | None = None, timeout: int = 300) -> str:
@@ -62,7 +83,7 @@ def checkout(
         _git(["checkout", "-q", "--detach", head_sha], repo)
         yield repo
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        _remove_tree(tmp)
 
 
 @contextmanager
@@ -78,10 +99,11 @@ def local_checkout(source: Path, base_ref: str, diff: str) -> Iterator[Path]:
         _git([*env_args, "commit", "-q", "-m", "base"], repo)
         _git(["update-ref", f"refs/remotes/origin/{base_ref}", "HEAD"], repo)
         patch = tmp / "pr.diff"
-        patch.write_text(diff)
+        # Bytes, not text: on Windows text mode writes \r\n and the patch stops applying.
+        patch.write_bytes(diff.encode("utf-8"))
         _git(["apply", "--index", str(patch)], repo)
         _git([*env_args, "commit", "-q", "-m", "pull request"], repo)
         patch.unlink()
         yield repo
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        _remove_tree(tmp)
