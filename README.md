@@ -85,6 +85,8 @@ flowchart LR
 | Text in the PR tells the agent to approve it or lower the risk | The prompt marks all PR content as untrusted; a rule flags text aimed at AI reviewers; the agent can only raise the rule-based risk |
 | Malicious test code tries to exfiltrate secrets | Tests run only inside the bubblewrap sandbox with an empty network allowlist; GitHub tokens are removed from the environment at startup; Bash output is redacted before the model sees it |
 | The agent is talked into running something else | A `PreToolUse` hook allows only test runners, linters, read-only git and read-only shell commands; it blocks network tools, `env`, command substitution, redirects to files, `find -exec`, `python -c`, env-var prefixes and paths outside the checkout or to secrets files |
+| A "read-only" command is used to run code or write files | Options that turn one into the other are refused: `rg --pre`, `sort --compress-program`, `git grep -O`, `git diff --output`, `uniq IN OUT`, `--files0-from`, `find -fprint0`; formatters must run with `--check`, `tsc` with `--noEmit` |
+| Shell expansion hides a path or a secret from the check | `$VAR` and `{a,b}` outside single quotes are refused, and every glob is checked against the files it actually matches, so `cat .git/conf*` is caught |
 | The repository ships a `.claude/settings.json` with its own hooks | `setting_sources=[]`, so no settings, hooks or CLAUDE.md from the PR are loaded |
 | The sandbox is missing on the host | The Claude Code CLI only warns and runs Bash unsandboxed in that case. This agent checks for bubblewrap and socat first and, if they're missing, doesn't run the project's code at all (tests are reported as not run) |
 | A secret ends up in the public review | Everything posted goes through a redaction pass for API-key, token and private-key shapes |
@@ -155,13 +157,15 @@ jobs:
   triage:
     runs-on: ubuntu-latest
     steps:
-      - uses: vrdarhmn/pr-triage-agent@main
+      - uses: vrdarhmn/pr-triage-agent@<commit-sha>   # pin a commit: the action runs with your API key
         with:
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # review-event: REQUEST_CHANGES   # block merging on blocker findings
 ```
 
-Pull requests from forks don't get repository secrets, so the action only runs on branches in
-the same repository. That is GitHub's rule, and it is the safe one.
+Pull requests from forks don't get repository secrets, so on those the action posts a notice and
+skips instead of failing. That is GitHub's rule, and it is the safe one. The action installs the
+agent in its own virtual environment, so it doesn't change the Python your job uses.
 
 ### As a GitHub App
 

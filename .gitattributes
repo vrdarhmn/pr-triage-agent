@@ -1,0 +1,4 @@
+# Keep LF everywhere. The eval cases are patches applied with `git apply` against evals/base_repo;
+# on Windows with core.autocrlf=true the base files were checked out with CRLF and no patch applied.
+* text=auto eol=lf
+*.diff -text
